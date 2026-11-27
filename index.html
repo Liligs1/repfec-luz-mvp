@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repositorio Digital de Presentaciones Académicas - LUZ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="h-full bg-slate-50 text-slate-800 flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-blue-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-800 p-2 rounded-lg border border-blue-700 shadow-inner">
+                    <i class="fa-solid fa-graduation-cap text-amber-400 text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight">RepFCE - LUZ</h1>
+                    <p class="text-xs text-blue-200">Facultad Experimental de Ciencias | Computación</p>
+                </div>
+            </div>
+
+            <!-- Role Selector & Navigation -->
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex items-center space-x-1 bg-blue-950/60 p-1 rounded-xl border border-blue-700/50 text-sm">
+                    <span class="px-2.5 py-1 text-xs font-semibold text-blue-300 uppercase tracking-wider"><i class="fa-solid fa-user-shield mr-1"></i> Rol:</span>
+                    <button onclick="app.setRole('visitante')" id="btn-role-visitante" class="px-3 py-1.5 rounded-lg font-medium transition text-xs">Visitante</button>
+                    <button onclick="app.setRole('autor')" id="btn-role-autor" class="px-3 py-1.5 rounded-lg font-medium transition text-xs">Autor</button>
+                    <button onclick="app.setRole('revisor')" id="btn-role-revisor" class="px-3 py-1.5 rounded-lg font-medium transition text-xs">Revisor</button>
+                    <button onclick="app.setRole('admin')" id="btn-role-admin" class="px-3 py-1.5 rounded-lg font-medium transition text-xs">Admin</button>
+                </div>
+
+                <!-- Mobile Menu / Notification Trigger -->
+                <button onclick="app.toggleNotifications()" class="relative p-2 text-blue-200 hover:text-white transition">
+                    <i class="fa-solid fa-bell text-lg"></i>
+                    <span id="notif-badge" class="absolute top-1 right-1 bg-amber-500 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">2</span>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Role Selector Bar -->
+        <div class="md:hidden bg-blue-950 px-4 py-2 flex items-center justify-between text-xs border-t border-blue-800">
+            <span class="text-blue-300 font-medium">Cambiar Rol:</span>
+            <div class="flex space-x-1">
+                <button onclick="app.setRole('visitante')" class="mob-role px-2 py-1 rounded bg-blue-800 text-white" data-role="visitante">Visitante</button>
+                <button onclick="app.setRole('autor')" class="mob-role px-2 py-1 rounded text-blue-200" data-role="autor">Autor</button>
+                <button onclick="app.setRole('revisor')" class="mob-role px-2 py-1 rounded text-blue-200" data-role="revisor">Revisor</button>
+                <button onclick="app.setRole('admin')" class="mob-role px-2 py-1 rounded text-blue-200" data-role="admin">Admin</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col">
+        
+        <!-- Welcome Banner / Status bar -->
+        <div class="bg-gradient-to-r from-blue-800 to-indigo-900 rounded-2xl p-6 text-white shadow-lg mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <span id="role-badge" class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+                    <i class="fa-solid fa-eye mr-1"></i> Modo: Visitante / Consulta Pública
+                </span>
+                <h2 id="banner-title" class="text-2xl font-bold tracking-tight">Repositorio Digital de Presentaciones Académicas</h2>
+                <p id="banner-desc" class="text-blue-100 text-sm mt-1 max-w-2xl">
+                    Explora, busca y descarga presentaciones docentes y científicas validadas de nuestra comunidad académica.
+                </p>
+            </div>
+            <div id="role-actions" class="flex gap-3">
+                <button onclick="app.switchTab('catalogo')" class="px-4 py-2.5 bg-white text-blue-900 rounded-xl font-semibold text-sm shadow hover:bg-blue-50 transition flex items-center gap-2">
+                    <i class="fa-solid fa-search"></i> Explorar Repositorio
+                </button>
+                <button id="primary-action-btn" onclick="app.openUploadModal()" class="hidden px-4 py-2.5 bg-amber-500 text-slate-950 rounded-xl font-semibold text-sm shadow hover:bg-amber-400 transition flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Cargar Presentación
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex border-b border-slate-200 mb-6 gap-6 overflow-x-auto">
+            <button onclick="app.switchTab('catalogo')" id="tab-catalogo" class="pb-3 font-semibold text-sm border-b-2 border-blue-600 text-blue-600 flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-book-open"></i> Catálogo Público
+            </button>
+            <button onclick="app.switchTab('mis-docs')" id="tab-mis-docs" class="pb-3 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-file-lines"></i> Mis Presentaciones <span id="count-mis" class="bg-slate-200 text-slate-700 text-xs px-2 py-0.5 rounded-full">1</span>
+            </button>
+            <button onclick="app.switchTab('moderacion')" id="tab-moderacion" class="pb-3 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 whitespace-nowrap hidden">
+                <i class="fa-solid fa-clipboard-check"></i> Cola de Moderación <span id="count-mod" class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full font-bold">1</span>
+            </button>
+            <button onclick="app.switchTab('estadisticas')" id="tab-estadisticas" class="pb-3 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-chart-pie"></i> Indicadores y Estadísticas
+            </button>
+        </div>
+
+        <!-- TAB CONTENT: CATÁLOGO PÚBLICO -->
+        <div id="view-catalogo" class="space-y-6 fade-in">
+            <!-- Search & Filters -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="relative w-full md:w-96">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+                    <input type="text" id="search-input" oninput="app.filterPresentations()" placeholder="Buscar por título, autor, etiqueta o palabra clave..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                </div>
+                <div class="flex items-center gap-3 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+                    <select id="filter-category" onchange="app.filterPresentations()" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <option value="">Todas las categorías</option>
+                        <option value="Inteligencia Artificial">Inteligencia Artificial</option>
+                        <option value="Ingeniería de Software">Ingeniería de Software</option>
+                        <option value="Bases de Datos">Bases de Datos</option>
+                        <option value="Redes y Seguridad">Redes y Seguridad</option>
+                        <option value="Sistemas de Información">Sistemas de Información</option>
+                    </select>
+                    <select id="sort-by" onchange="app.filterPresentations()" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <option value="recientes">Más recientes</option>
+                        <option value="descargas">Más descargados</option>
+                        <option value="alfabetico">Título (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Presentations Grid -->
+            <div id="presentations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Injected via JavaScript -->
+            </div>
+        </div>
+
+        <!-- TAB CONTENT: MIS PRESENTACIONES (AUTOR) -->
+        <div id="view-mis-docs" class="space-y-6 fade-in hidden">
+            <div class="flex justify-between items-center bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-800">Mis Presentaciones Registradas</h3>
+                    <p class="text-xs text-slate-500">Gestiona tus cargas, revisa el estado de aprobación y actualiza metadatos.</p>
+                </div>
+                <button onclick="app.openUploadModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Nueva Presentación
+                </button>
+            </div>
+            <div id="my-presentations-list" class="space-y-4">
+                <!-- Injected via JavaScript -->
+            </div>
+        </div>
+
+        <!-- TAB CONTENT: MODERACIÓN (REVISOR / ADMIN) -->
+        <div id="view-moderacion" class="space-y-6 fade-in hidden">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="font-bold text-lg text-slate-800">Cola de Moderación y Revisión de Contenido</h3>
+                <p class="text-xs text-slate-500">Valida la calidad académica, metadatos y formato PDF antes de su publicación oficial.</p>
+            </div>
+            <div id="moderation-list" class="space-y-4">
+                <!-- Injected via JavaScript -->
+            </div>
+        </div>
+
+        <!-- TAB CONTENT: ESTADÍSTICAS -->
+        <div id="view-estadisticas" class="space-y-6 fade-in hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-file-pdf"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Total Presentaciones</p>
+                        <h4 id="stat-total" class="text-2xl font-bold text-slate-800">5</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-download"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Descargas Totales</p>
+                        <h4 id="stat-downloads" class="text-2xl font-bold text-slate-800">142</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-users"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Autores Activos</p>
+                        <h4 id="stat-authors" class="text-2xl font-bold text-slate-800">8</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Pendientes revisión</p>
+                        <h4 id="stat-pending" class="text-2xl font-bold text-slate-800">1</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart / Category breakdown -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-base text-slate-800 mb-4">Distribución por Categorías Académicas</h4>
+                <div class="space-y-4" id="category-bars">
+                    <!-- Dynamic Bars -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+            <p>Universidad del Zulia • Facultad Experimental de Ciencias • Licenciatura en Computación (PP4 - Desarrollo de Sistemas)</p>
+            <div class="flex items-center space-x-4">
+                <span><i class="fa-solid fa-code text-blue-600 mr-1"></i> Django + PostgreSQL + Bootstrap</span>
+                <span>•</span>
+                <span>Periodo: 2026-2</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: UPLOAD PRESENTATION -->
+    <div id="modal-upload" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden fade-in border border-slate-100">
+            <div class="bg-blue-900 px-6 py-4 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-file-arrow-up text-amber-400"></i> Cargar Nueva Presentación Académica</h3>
+                <button onclick="app.closeUploadModal()" class="text-blue-200 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="app.handleUploadSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Título de la Presentación *</label>
+                    <input type="text" id="up-title" required placeholder="Ej. Arquitectura de Microservicios con Python" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Autor Principal *</label>
+                        <input type="text" id="up-author" required value="Prof. Yaskelly Yedra" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Categoría *</label>
+                        <select id="up-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <option value="Inteligencia Artificial">Inteligencia Artificial</option>
+                            <option value="Ingeniería de Software">Ingeniería de Software</option>
+                            <option value="Bases de Datos">Bases de Datos</option>
+                            <option value="Redes y Seguridad">Redes y Seguridad</option>
+                            <option value="Sistemas de Información">Sistemas de Información</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Resumen / Descripción *</label>
+                    <textarea id="up-desc" required rows="3" placeholder="Breve descripción del contenido, objetivos y temas abordados..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Etiquetas (Separadas por comas)</label>
+                    <input type="text" id="up-tags" placeholder="python, django, backend, api" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Archivo PDF (Simulado) *</label>
+                    <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center bg-slate-50 hover:bg-slate-100 transition cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up text-blue-600 text-2xl mb-1"></i>
+                        <p class="text-xs text-slate-600 font-medium">Haz clic para seleccionar o arrastra tu archivo PDF</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Máximo 25 MB • Formato PDF oficial</p>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="app.closeUploadModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow transition">Enviar a Revisión</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PREVIEW / VIEWER -->
+    <div id="modal-preview" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden fade-in border border-slate-100 flex flex-col max-h-[90vh]">
+            <div class="bg-blue-900 px-6 py-4 text-white flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-file-pdf text-amber-400 text-xl"></i>
+                    <div>
+                        <h3 id="prev-title" class="font-bold text-base">Título de la presentación</h3>
+                        <p id="prev-author-date" class="text-xs text-blue-200">Autor • Fecha</p>
+                    </div>
+                </div>
+                <button onclick="app.closePreviewModal()" class="text-blue-200 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 flex-1 bg-slate-50">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Resumen Ejecutivo</h4>
+                    <p id="prev-desc" class="text-sm text-slate-700 leading-relaxed">Descripción de la presentación...</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Metadatos y Etiquetas</h4>
+                    <div id="prev-tags" class="flex flex-wrap gap-1.5">
+                        <!-- Tags -->
+                    </div>
+                </div>
+                <!-- Mock PDF viewer container -->
+                <div class="bg-slate-900 text-slate-300 rounded-2xl p-8 flex flex-col items-center justify-center text-center shadow-inner min-h-[260px]">
+                    <i class="fa-solid fa-file-pdf text-red-500 text-5xl mb-3"></i>
+                    <p class="font-semibold text-white">Visualizador Integrado PDF</p>
+                    <p class="text-xs text-slate-400 mt-1">El documento se encuentra verificado y listo para lectura o descarga autorizada.</p>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-white border-t border-slate-100 flex justify-between items-center">
+                <span id="prev-downloads" class="text-xs font-medium text-slate-500"><i class="fa-solid fa-download mr-1"></i> 0 descargas</span>
+                <div class="flex gap-3">
+                    <button onclick="app.closePreviewModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">Cerrar</button>
+                    <button onclick="app.downloadCurrent()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow transition flex items-center gap-2">
+                        <i class="fa-solid fa-download"></i> Descargar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-msg" class="text-sm font-medium">Notificación del sistema</span>
+    </div>
+
+    <!-- APPLICATION LOGIC -->
+    <script>
+        class AcademicRepository {
+            constructor() {
+                this.role = 'visitante'; // visitante, autor, revisor, admin
+                this.currentTab = 'catalogo';
+                this.activePreviewId = null;
+
+                // Initial sample data representing the DB
+                this.presentations = [
+                    {
+                        id: 1,
+                        title: "Sistemas de Información Gerencial: Arquitectura y Toma de Decisiones",
+                        author: "Dra. Yaskelly Yedra",
+                        category: "Sistemas de Información",
+                        description: "Análisis exhaustivo sobre la integración de sistemas transaccionales y de apoyo a decisiones en organizaciones modernas.",
+                        tags: ["si", "gerencia", "decisiones", "luz"],
+                        status: "publicado", // publicado, pendiente, rechazado
+                        date: "2026-02-10",
+                        downloads: 48,
+                        filename: "sig_arquitectura_2026.pdf"
+                    },
+                    {
+                        id: 2,
+                        title: "Modelado Estructurado con DFD y Diccionarios de Datos",
+                        author: "Ing. Juan Perea",
+                        category: "Ingeniería de Software",
+                        description: "Metodología práctica para el levantamiento de requerimientos y diseño de diagramas de flujo de datos en sistemas complejos.",
+                        tags: ["dfd", "analisis", "modelado", "uml"],
+                        status: "publicado",
+                        date: "2026-02-14",
+                        downloads: 35,
+                        filename: "modelado_dfd_guia.pdf"
+                    },
+                    {
+                        id: 3,
+                        title: "Optimización de Consultas SQL y Normalización hasta 3FN",
+                        author: "Dr. Carlos Mendoza",
+                        category: "Bases de Datos",
+                        description: "Técnicas avanzadas de normalización relacional y buenas prácticas en PostgreSQL y pgAdmin para alto rendimiento.",
+                        tags: ["sql", "postgresql", "bd", "normalizacion"],
+                        status: "publicado",
+                        date: "2026-02-18",
+                        downloads: 41,
+                        filename: "sql_avanzado_3fn.pdf"
+                    },
+                    {
+                        id: 4,
+                        title: "Seguridad y Encriptación en Aplicaciones Web con Python y Django",
+                        author: "Ana Sofía Rincón",
+                        category: "Redes y Seguridad",
+                        description: "Implementación de mecanismos robustos de autenticación, roles y protección contra vulnerabilidades OWASP Top 10 en Django.",
+                        tags: ["django", "python", "seguridad", "auth"],
+                        status: "publicado",
+                        date: "2026-02-22",
+                        downloads: 18,
+                        filename: "django_seguridad_web.pdf"
+                    },
+                    {
+                        id: 5,
+                        title: "Redes Neuronales Convolucionales para Clasificación Biomédica",
+                        author: "Prof. Gabriel Soto",
+                        category: "Inteligencia Artificial",
+                        description: "Propuesta de modelo de Deep Learning aplicado al procesamiento de imágenes médicas con TensorFlow y Python.",
+                        tags: ["ia", "deep-learning", "python", "redes"],
+                        status: "pendiente",
+                        date: "2026-02-25",
+                        downloads: 0,
+                        filename: "cnn_biomedica_2026.pdf"
+                    }
+                ];
+
+                this.init();
+            }
+
+            init() {
+                this.setRole('visitante');
+                this.renderAll();
+            }
+
+            setRole(newRole) {
+                this.role = newRole;
+                
+                // Update UI buttons for role desktop & mobile
+                ['visitante', 'autor', 'revisor', 'admin'].forEach(r => {
+                    const btn = document.getElementById(`btn-role-${r}`);
+                    if (btn) {
+                        if (r === newRole) {
+                            btn.className = "px-3 py-1.5 rounded-lg font-semibold bg-blue-600 text-white shadow transition text-xs";
+                        } else {
+                            btn.className = "px-3 py-1.5 rounded-lg font-medium text-blue-200 hover:text-white transition text-xs";
+                        }
+                    }
+                    // Mobile buttons
+                    document.querySelectorAll('.mob-role').forEach(mb => {
+                        if(mb.dataset.role === newRole) {
+                            mb.className = "mob-role px-2 py-1 rounded bg-blue-700 text-white font-bold text-xs";
+                        } else {
+                            mb.className = "mob-role px-2 py-1 rounded text-blue-300 text-xs";
+                        }
+                    });
+                });
+
+                // Update Role Banner & permissions
+                const badge = document.getElementById('role-badge');
+                const title = document.getElementById('banner-title');
+                const desc = document.getElementById('banner-desc');
+                const primaryBtn = document.getElementById('primary-action-btn');
+                const tabMod = document.getElementById('tab-moderacion');
+
+                if (newRole === 'visitante') {
+                    badge.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Modo: Visitante / Consulta Pública`;
+                    title.innerText = "Repositorio Digital de Presentaciones Académicas";
+                    desc.innerText = "Explora, busca y descarga presentaciones docentes y científicas validadas de nuestra comunidad académica.";
+                    primaryBtn.classList.add('hidden');
+                    tabMod.classList.add('hidden');
+                    if(this.currentTab === 'moderacion') this.switchTab('catalogo');
+                } else if (newRole === 'autor') {
+                    badge.innerHTML = `<i class="fa-solid fa-pen-nib mr-1"></i> Modo: Autor / Docente / Investigador`;
+                    title.innerText = "Portal de Gestión de Autores";
+                    desc.innerText = "Carga nuevas presentaciones, edita metadatos y realiza seguimiento del estado de aprobación de tus archivos PDF.";
+                    primaryBtn.classList.remove('hidden');
+                    tabMod.classList.add('hidden');
+                    if(this.currentTab === 'moderacion') this.switchTab('catalogo');
+                } else if (newRole === 'revisor') {
+                    badge.innerHTML = `<i class="fa-solid fa-clipboard-check mr-1"></i> Modo: Revisor de Contenido`;
+                    title.innerText = "Panel de Revisión Académica";
+                    desc.innerText = "Valida las presentaciones pendientes, verifica metadatos, categorías y aprueba contenido para el repositorio público.";
+                    primaryBtn.classList.add('hidden');
+                    tabMod.classList.remove('hidden');
+                } else if (newRole === 'admin') {
+                    badge.innerHTML = `<i class="fa-solid fa-user-gear mr-1"></i> Modo: Administrador del Sistema`;
+                    title.innerText = "Administración General del Repositorio";
+                    desc.innerText = "Control total de usuarios, roles, moderación avanzada, auditoría y estadísticas globales del sistema.";
+                    primaryBtn.classList.remove('hidden');
+                    tabMod.classList.remove('hidden');
+                }
+
+                this.renderAll();
+                this.showToast(`Cambiado al rol: ${newRole.toUpperCase()}`);
+            }
+
+            switchTab(tabId) {
+                this.currentTab = tabId;
+                ['catalogo', 'mis-docs', 'moderacion', 'estadisticas'].forEach(t => {
+                    const el = document.getElementById(`view-${t}`);
+                    const btn = document.getElementById(`tab-${t}`);
+                    if (el && btn) {
+                        if (t === tabId) {
+                            el.classList.remove('hidden');
+                            btn.className = "pb-3 font-semibold text-sm border-b-2 border-blue-600 text-blue-600 flex items-center gap-2 whitespace-nowrap";
+                        } else {
+                            el.classList.add('hidden');
+                            btn.className = "pb-3 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 whitespace-nowrap";
+                        }
+                    }
+                });
+                this.renderAll();
+            }
+
+            renderAll() {
+                this.renderCatalogo();
+                this.renderMisDocs();
+                this.renderModeracion();
+                this.renderEstadisticas();
+            }
+
+            renderCatalogo() {
+                const grid = document.getElementById('presentations-grid');
+                const query = document.getElementById('search-input')?.value.toLowerCase() || '';
+                const category = document.getElementById('filter-category')?.value || '';
+                const sortBy = document.getElementById('sort-by')?.value || 'recientes';
+
+                let list = this.presentations.filter(p => p.status === 'publicado');
+
+                if (query) {
+                    list = list.filter(p => 
+                        p.title.toLowerCase().includes(query) || 
+                        p.author.toLowerCase().includes(query) || 
+                        p.description.toLowerCase().includes(query) ||
+                        p.tags.some(t => t.toLowerCase().includes(query))
+                    );
+                }
+
+                if (category) {
+                    list = list.filter(p => p.category === category);
+                }
+
+                if (sortBy === 'recientes') {
+                    list.sort((a, b) => new Date(b.date) - new Date(a.date));
+                } else if (sortBy === 'descargas') {
+                    list.sort((a, b) => b.downloads - a.downloads);
+                } else if (sortBy === 'alfabetico') {
+                    list.sort((a, b) => a.title.localeCompare(b.title));
+                }
+
+                if (list.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-slate-200">
+                            <i class="fa-solid fa-folder-open text-slate-300 text-4xl mb-3"></i>
+                            <p class="text-slate-600 font-semibold text-sm">No se encontraron presentaciones</p>
+                            <p class="text-slate-400 text-xs mt-1">Prueba con otros términos de búsqueda o categorías.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = list.map(p => `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden">
+                        <div class="p-5 flex-1 flex flex-col">
+                            <div class="flex justify-between items-start gap-2 mb-3">
+                                <span class="bg-blue-50 text-blue-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg">${p.category}</span>
+                                <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i>${p.date}</span>
+                            </div>
+                            <h3 onclick="app.openPreview(${p.id})" class="font-bold text-slate-800 text-base mb-2 hover:text-blue-600 cursor-pointer line-clamp-2">${p.title}</h3>
+                            <p class="text-xs text-slate-500 mb-3"><i class="fa-solid fa-user-pen mr-1 text-slate-400"></i> ${p.author}</p>
+                            <p class="text-slate-600 text-xs line-clamp-3 mb-4 flex-1">${p.description}</p>
+                            <div class="flex flex-wrap gap-1 mb-4">
+                                ${p.tags.map(t => `<span class="bg-slate-100 text-slate-600 text-[10px] px-2 py-0.5 rounded-md">#${t}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs text-slate-500 font-medium"><i class="fa-solid fa-download mr-1"></i> ${p.downloads} descargas</span>
+                            <button onclick="app.openPreview(${p.id})" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-eye"></i> Ver / Descargar
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            renderMisDocs() {
+                const listContainer = document.getElementById('my-presentations-list');
+                const countBadge = document.getElementById('count-mis');
+                
+                // Filter items belonging to current user/author
+                const myList = this.presentations.filter(p => p.author.includes("Yedra") || p.author.includes("Prof") || this.role === 'admin');
+                countBadge.innerText = myList.length;
+
+                if (myList.length === 0) {
+                    listContainer.innerHTML = `
+                        <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center">
+                            <p class="text-slate-500 text-sm">No has registrado ninguna presentación todavía.</p>
+                            <button onclick="app.openUploadModal()" class="mt-3 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold">Cargar Primera Presentación</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listContainer.innerHTML = myList.map(p => {
+                    let badgeColor = "bg-amber-50 text-amber-700 border-amber-200";
+                    let statusText = "Pendiente de Revisión";
+                    if (p.status === 'publicado') {
+                        badgeColor = "bg-emerald-50 text-emerald-700 border-emerald-200";
+                        statusText = "Publicado Oficialmente";
+                    } else if (p.status === 'rechazado') {
+                        badgeColor = "bg-rose-50 text-rose-700 border-rose-200";
+                        statusText = "Rechazado / Requiere Cambios";
+                    }
+
+                    return `
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-3">
+                                    <h4 class="font-bold text-slate-800 text-base">${p.title}</h4>
+                                    <span class="text-xs px-2.5 py-0.5 rounded-full border font-semibold ${badgeColor}">${statusText}</span>
+                                </div>
+                                <p class="text-xs text-slate-500"><i class="fa-solid fa-folder mr-1"></i> ${p.category} • <i class="fa-regular fa-calendar ml-2 mr-1"></i> ${p.date} • <i class="fa-solid fa-file-pdf ml-2 mr-1 text-red-500"></i> ${p.filename}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="app.openPreview(${p.id})" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">
+                                    <i class="fa-solid fa-eye mr-1"></i> Ver
+                                </button>
+                                <button onclick="app.deletePresentation(${p.id})" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-semibold transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderModeracion() {
+                const modContainer = document.getElementById('moderation-list');
+                const countMod = document.getElementById('count-mod');
+                const pendingList = this.presentations.filter(p => p.status === 'pendiente');
+                
+                countMod.innerText = pendingList.length;
+                document.getElementById('stat-pending').innerText = pendingList.length;
+
+                if (pendingList.length === 0) {
+                    modContainer.innerHTML = `
+                        <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center">
+                            <i class="fa-solid fa-circle-check text-emerald-500 text-3xl mb-2"></i>
+                            <p class="text-slate-700 font-semibold text-sm">No hay presentaciones pendientes de moderación</p>
+                            <p class="text-slate-400 text-xs mt-1">Todas las cargas han sido revisadas.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                modContainer.innerHTML = pendingList.map(p => `
+                    <div class="bg-white p-6 rounded-2xl border border-amber-200 shadow-sm space-y-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-lg">Pendiente de Aprobación</span>
+                                <h4 class="font-bold text-slate-800 text-lg mt-1">${p.title}</h4>
+                                <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-user-pen mr-1"></i> Autor: <strong>${p.author}</strong> • Categoría: ${p.category}</p>
+                            </div>
+                            <span class="text-xs text-slate-400">${p.date}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">${p.description}</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${p.tags.map(t => `<span class="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-md">#${t}</span>`).join('')}
+                        </div>
+                        <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                            <button onclick="app.moderatePresentation(${p.id}, 'rechazado')" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-semibold transition">
+                                <i class="fa-solid fa-xmark mr-1"></i> Rechazar / Observaciones
+                            </button>
+                            <button onclick="app.moderatePresentation(${p.id}, 'publicado')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow transition">
+                                <i class="fa-solid fa-check mr-1"></i> Aprobar y Publicar
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            renderEstadisticas() {
+                const total = this.presentations.length;
+                const totalDownloads = this.presentations.reduce((acc, p) => acc + p.downloads, 0);
+                
+                document.getElementById('stat-total').innerText = total;
+                document.getElementById('stat-downloads').innerText = totalDownloads;
+
+                // Category breakdown bars
+                const cats = ["Inteligencia Artificial", "Ingeniería de Software", "Bases de Datos", "Redes y Seguridad", "Sistemas de Información"];
+                const barsContainer = document.getElementById('category-bars');
+                
+                barsContainer.innerHTML = cats.map(cat => {
+                    const count = this.presentations.filter(p => p.category === cat).length;
+                    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                <span>${cat}</span>
+                                <span>${count} presentaciones (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            filterPresentations() {
+                this.renderCatalogo();
+            }
+
+            openUploadModal() {
+                document.getElementById('modal-upload').classList.remove('hidden');
+            }
+
+            closeUploadModal() {
+                document.getElementById('modal-upload').classList.add('hidden');
+            }
+
+            handleUploadSubmit(e) {
+                e.preventDefault();
+                const title = document.getElementById('up-title').value;
+                const author = document.getElementById('up-author').value;
+                const category = document.getElementById('up-category').value;
+                const description = document.getElementById('up-desc').value;
+                const tagsRaw = document.getElementById('up-tags').value;
+                const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(t => t.length > 0) : ["academico", "luz"];
+
+                const newPres = {
+                    id: Date.now(),
+                    title,
+                    author,
+                    category,
+                    description,
+                    tags,
+                    status: 'pendiente',
+                    date: new Date().toISOString().split('T')[0],
+                    downloads: 0,
+                    filename: title.toLowerCase().replace(/[^a-z0-9]/g, '_') + ".pdf"
+                };
+
+                this.presentations.push(newPres);
+                this.closeUploadModal();
+                e.target.reset();
+                this.renderAll();
+                this.showToast("Presentación cargada con éxito y enviada a revisión.");
+                this.switchTab('mis-docs');
+            }
+
+            openPreview(id) {
+                const p = this.presentations.find(item => item.id === id);
+                if (!p) return;
+                this.activePreviewId = id;
+
+                document.getElementById('prev-title').innerText = p.title;
+                document.getElementById('prev-author-date').innerText = `${p.author} • ${p.date}`;
+                document.getElementById('prev-desc').innerText = p.description;
+                document.getElementById('prev-downloads').innerHTML = `<i class="fa-solid fa-download mr-1"></i> ${p.downloads} descargas`;
+                
+                const tagsContainer = document.getElementById('prev-tags');
+                tagsContainer.innerHTML = p.tags.map(t => `<span class="bg-slate-100 text-slate-700 text-xs px-2.5 py-1 rounded-lg font-medium">#${t}</span>`).join('');
+
+                document.getElementById('modal-preview').classList.remove('hidden');
+            }
+
+            closePreviewModal() {
+                document.getElementById('modal-preview').classList.add('hidden');
+                this.activePreviewId = null;
+            }
+
+            downloadCurrent() {
+                if (!this.activePreviewId) return;
+                const p = this.presentations.find(item => item.id === this.activePreviewId);
+                if (p) {
+                    p.downloads++;
+                    this.renderAll();
+                    this.showToast(`Descargando archivo: ${p.filename}`);
+                    this.closePreviewModal();
+                }
+            }
+
+            moderatePresentation(id, newStatus) {
+                const p = this.presentations.find(item => item.id === id);
+                if (p) {
+                    p.status = newStatus;
+                    this.renderAll();
+                    this.showToast(newStatus === 'publicado' ? 'Presentación aprobada y publicada en el catálogo.' : 'Presentación marcada como rechazada.');
+                }
+            }
+
+            deletePresentation(id) {
+                this.presentations = this.presentations.filter(item => item.id !== id);
+                this.renderAll();
+                this.showToast("Presentación eliminada correctamente.");
+            }
+
+            toggleNotifications() {
+                this.showToast("Tienes 1 presentación pendiente en la cola de revisión.");
+            }
+
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                const msg = document.getElementById('toast-msg');
+                msg.innerText = message;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3500);
+            }
+        }
+
+        const app = new AcademicRepository();
+    </script>
+</body>
+</html>
